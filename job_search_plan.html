@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>30-Day Job Search Plan</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0; min-height: 100vh; }
+.nav { display: flex; gap: 4px; padding: 12px 16px; background: #1a1d2e; border-bottom: 1px solid #2d3148; overflow-x: auto; flex-shrink: 0; }
+.nav button { padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; background: transparent; color: #94a3b8; white-space: nowrap; transition: all .2s; }
+.nav button.active { background: #6366f1; color: #fff; }
+.nav button:hover:not(.active) { background: #2d3148; color: #e2e8f0; }
+.page { display: none; padding: 20px; }
+.page.active { display: block; }
+.card { background: #1a1d2e; border: 1px solid #2d3148; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+.card h3 { font-size: 13px; font-weight: 700; color: #a5b4fc; margin-bottom: 10px; text-transform: uppercase; letter-spacing: .5px; }
+.phase-header { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; margin-bottom: 8px; }
+.phase-header .badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; }
+.phase-header h2 { font-size: 14px; font-weight: 700; }
+.p1 { background: #1e293b; } .p1 .badge { background: #0ea5e9; color: #fff; }
+.p2 { background: #1e1a2e; } .p2 .badge { background: #8b5cf6; color: #fff; }
+.p3 { background: #1a2e1e; } .p3 .badge { background: #10b981; color: #fff; }
+.p4 { background: #2e1e1a; } .p4 .badge { background: #f59e0b; color: #fff; }
+.day-row { display: grid; grid-template-columns: 70px 1fr 1fr; gap: 8px; padding: 8px 0; border-bottom: 1px solid #2d3148; font-size: 12px; }
+.day-row:last-child { border-bottom: none; }
+.dl { font-weight: 700; color: #6366f1; font-size: 11px; }
+.dt { color: #cbd5e1; line-height: 1.4; }
+.dt em { display: block; font-size: 10px; color: #64748b; margin-top: 2px; font-style: normal; }
+.ch { font-size: 10px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .5px; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { background: #2d3148; color: #94a3b8; padding: 8px 10px; text-align: left; font-size: 11px; text-transform: uppercase; }
+td { padding: 8px 10px; border-bottom: 1px solid #1e2235; vertical-align: top; }
+tr:hover td { background: #1e2235; }
+select, input[type=text], textarea { background: #0f1117; border: 1px solid #2d3148; color: #e2e8f0; border-radius: 6px; padding: 4px 8px; font-size: 11px; width: 100%; }
+.btn { padding: 7px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; }
+.btn-p { background: #6366f1; color: #fff; }
+.btn-d { background: #3a1e1e; color: #f87171; font-size: 11px; padding: 4px 10px; border-radius: 6px; border: none; cursor: pointer; }
+.modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal { background: #1a1d2e; border: 1px solid #2d3148; border-radius: 14px; padding: 24px; width: 460px; max-width: 95vw; }
+.modal h3 { margin-bottom: 14px; font-size: 15px; }
+.modal label { display: block; font-size: 11px; color: #94a3b8; margin-bottom: 3px; margin-top: 10px; }
+.modal-actions { display: flex; gap: 8px; margin-top: 16px; justify-content: flex-end; }
+.sgrid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-bottom: 16px; }
+.sc { background: #1a1d2e; border: 1px solid #2d3148; border-radius: 10px; padding: 14px; text-align: center; }
+.sc .n { font-size: 26px; font-weight: 800; color: #6366f1; }
+.sc .l { font-size: 10px; color: #64748b; margin-top: 2px; text-transform: uppercase; }
+.pbar { background: #2d3148; border-radius: 20px; height: 6px; margin-top: 6px; }
+.pfill { height: 6px; border-radius: 20px; background: linear-gradient(90deg,#6366f1,#8b5cf6); }
+.tag { padding: 2px 7px; border-radius: 10px; font-size: 10px; font-weight: 600; margin-right: 4px; display: inline-block; }
+.t-api { background: #1e3a5f; color: #60a5fa; }
+.t-mcp { background: #2e1e3a; color: #c084fc; }
+.t-ag { background: #1e3a2e; color: #34d399; }
+.t-cc { background: #3a2e1e; color: #fbbf24; }
+</style>
+</head>
+<body>
+<div class="nav">
+  <button class="active" onclick="sp('plan',this)">📅 30-Day Plan</button>
+  <button onclick="sp('learn',this)">🎓 Learning</button>
+  <button onclick="sp('cvs',this)">📄 CV Tracker</button>
+  <button onclick="sp('jobs',this)">🏢 Job Pipeline</button>
+  <button onclick="sp('dash',this)">📊 Dashboard</button>
+</div>
+
+<!-- PLAN PAGE -->
+<div id="page-plan" class="page active">
+  <h1 style="font-size:18px;font-weight:800;margin-bottom:4px;">🗺️ 30-Day Job Search Plan</h1>
+  <p style="color:#64748b;font-size:12px;margin-bottom:18px;">DevOps Manager &nbsp;·&nbsp; Claude Platform Manager / Architect</p>
+
+  <div class="phase-header p1"><div class="badge">PHASE 1</div><h2>🔍 Research &amp; Market Intelligence — Days 1–6</h2></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;padding-bottom:8px;margin-bottom:4px;">
+      <div class="ch">Day</div><div class="ch">Morning Focus</div><div class="ch">Afternoon / Output</div>
+    </div>
+    <div class="day-row"><div class="dl">Day 1</div><div class="dt">Market research: DevOps Manager roles globally<em>LinkedIn, Glassdoor, Levels.fyi — salary ranges, companies, JD patterns</em></div><div class="dt">Build target company list (20+ companies)<em>Google Doc with tiers, notes, contacts</em></div></div>
+    <div class="day-row"><div class="dl">Day 2</div><div class="dt">Research: Claude Platform / AI Architect roles<em>Anthropic ecosystem companies, AI-first startups, enterprise AI teams</em></div><div class="dt">Identify skills gaps vs. top JDs<em>Note what's missing from your current profile</em></div></div>
+    <div class="day-row"><div class="dl">Day 3</div><div class="dt">Anthropic partners: AWS Bedrock, GCP Vertex AI<em>Companies deploying Claude at scale — potential employers</em></div><div class="dt">Map decision-makers on LinkedIn<em>Hiring managers, VPs Eng, CTOs at target companies</em></div></div>
+    <div class="day-row"><div class="dl">Day 4</div><div class="dt">Research interview processes at target companies<em>Glassdoor, Blind, Levels.fyi interview sections</em></div><div class="dt">Prepare research notes doc<em>Consolidate: roles, companies, salary, process</em></div></div>
+    <div class="day-row"><div class="dl">Day 5</div><div class="dt">Competitive landscape: who else is applying?<em>LinkedIn "People in this role" — what profiles get hired</em></div><div class="dt">Draft positioning statement<em>Your unique value prop for each role type</em></div></div>
+    <div class="day-row"><div class="dl">Day 6</div><div class="dt">Research buffer + finalize company list<em>Prioritize top 15 into Tier 1 / 2 / 3</em></div><div class="dt">Set up job alert automations<em>LinkedIn, Indeed, Glassdoor alerts for both role types</em></div></div>
+  </div>
+
+  <div class="phase-header p2"><div class="badge">PHASE 2</div><h2>🎓 Anthropic Academy + Hands-On — Days 7–21</h2></div>
+  <div class="card">
+    <div style="display:grid;grid-template-columns:70px 1fr 1fr;gap:8px;padding-bottom:8px;margin-bottom:4px;">
+      <div class="ch">Day</div><div class="ch">Course / Morning</div><div class="ch">Hands-On / Afternoon</div>
+    </div>
+    <div class="day-row"><div class="dl">Day 7</div><div class="dt"><span class="tag t-cc">Claude Code</span>Claude Code in Action (3h)<em>File ops, context mgmt, GitHub workflows, hooks, SDK</em></div><div class="dt">Project: Integrate Claude Code into a real repo<em>Use your own codebase — demo-able in interviews</em></div></div>
+    <div class="day-row"><div class="dl">Day 8</div><div class="dt"><span class="tag t-ag">Agents</span>Introduction to Agent Skills (2h)<em>SKILL.md files, trigger descriptions, directory structure</em></div><div class="dt">Build 3 custom SKILL.md files<em>DevOps-relevant: deploy, incident review, test runner</em></div></div>
+    <div class="day-row"><div class="dl">Day 9</div><div class="dt"><span class="tag t-ag">Agents</span>Introduction to Subagents (2h)<em>Agent delegation, context management, multi-agent arch</em></div><div class="dt">Build a multi-agent DevOps workflow<em>Incident triage agent + resolution suggestion agent</em></div></div>
+    <div class="day-row"><div class="dl">Day 10</div><div class="dt"><span class="tag t-mcp">MCP</span>Introduction to MCP (3h)<em>MCP servers &amp; clients in Python — Tools, Resources, Prompts</em></div><div class="dt">Build your first MCP server<em>Connect Claude to GitHub or Jira API</em></div></div>
+    <div class="day-row"><div class="dl">Day 11</div><div class="dt"><span class="tag t-mcp">MCP</span>MCP: Advanced Topics (2h)<em>Sampling, notifications, file system, transport mechanisms</em></div><div class="dt">Production MCP server with error handling<em>Deploy locally, test edge cases, document</em></div></div>
+    <div class="day-row"><div class="dl">Day 12</div><div class="dt"><span class="tag t-api">API</span>Building with Claude API — Part 1 (4h)<em>Auth, request handling, response parsing, streaming</em></div><div class="dt">Build a Claude-powered DevOps CLI tool<em>Automate a real task with the API</em></div></div>
+    <div class="day-row"><div class="dl">Day 13</div><div class="dt"><span class="tag t-api">API</span>Building with Claude API — Part 2 (4h)<em>Tool use, function calling, agent architecture</em></div><div class="dt">Add tool use to your CLI tool<em>Give Claude access to real system commands</em></div></div>
+    <div class="day-row"><div class="dl">Day 14</div><div class="dt">🔄 Review Day + Buffer<em>Revisit any course that needs more time</em></div><div class="dt">Document what you built — portfolio notes<em>GitHub READMEs + draft LinkedIn posts</em></div></div>
+    <div class="day-row"><div class="dl">Day 15</div><div class="dt"><span class="tag t-mcp">Cloud</span>Claude with Amazon Bedrock (2h)<em>Full Anthropic model spectrum on AWS infrastructure</em></div><div class="dt">Deploy a Claude agent on AWS Lambda<em>Enterprise-ready — key for DevOps Manager positioning</em></div></div>
+    <div class="day-row"><div class="dl">Day 16</div><div class="dt"><span class="tag t-mcp">Cloud</span>Claude with Google Cloud Vertex AI (2h)<em>GCP deployment patterns, pipeline integration</em></div><div class="dt">Vertex AI pipeline with Claude<em>Connect to GCS bucket or BigQuery</em></div></div>
+    <div class="day-row"><div class="dl">Day 17</div><div class="dt">🏗️ Architect a full Claude Platform system<em>Design doc: multi-agent + MCP + cloud + DevOps pipeline</em></div><div class="dt">Create architecture diagram<em>This becomes your portfolio centerpiece</em></div></div>
+    <div class="day-row"><div class="dl">Day 18</div><div class="dt">🔨 Build the system you designed<em>Implement key components — not just theory</em></div><div class="dt">Test, document, push to GitHub<em>README + demo — real portfolio item</em></div></div>
+    <div class="day-row"><div class="dl">Day 19</div><div class="dt">🔄 Learning buffer — catch up or go deeper<em>Revisit weakest area from past 2 weeks</em></div><div class="dt">Write a LinkedIn post about what you built<em>Demonstrate thought leadership publicly</em></div></div>
+    <div class="day-row"><div class="dl">Day 20</div><div class="dt"><span class="tag t-ag">Fluency</span>AI Fluency: Framework &amp; Foundations (2h)<em>Big-picture AI thinking — for Platform Architect interviews</em></div><div class="dt">Prepare talking points: "Why Claude platform?"<em>Your strategic narrative for interviews</em></div></div>
+    <div class="day-row"><div class="dl">Day 21</div><div class="dt">✅ Full learning review + collect certificates<em>Ensure all Anthropic Academy courses are completed</em></div><div class="dt">Update LinkedIn with all new certificates<em>Add skills, update About, Feature your projects</em></div></div>
+  </div>
+
+  <div class="phase-header p3"><div class="badge">PHASE 3</div><h2>📄 CV Refinement &amp; Dispatch — Days 22–25</h2></div>
+  <div class="card">
+    <div class="day-row"><div class="dl">Day 22</div><div class="dt">CV v1: DevOps Manager variant<em>Emphasize team leadership, CI/CD, infra at scale, cloud</em></div><div class="dt">Peer review + Claude review<em>Compare your CV vs. top JDs you collected in Phase 1</em></div></div>
+    <div class="day-row"><div class="dl">Day 23</div><div class="dt">CV v2: Claude Platform Architect variant<em>Emphasize MCP, multi-agent, API expertise, Anthropic certs</em></div><div class="dt">Tailor cover letter templates (2 variants)<em>One per role type — short, punchy, specific</em></div></div>
+    <div class="day-row"><div class="dl">Day 24</div><div class="dt">LinkedIn profile full refresh<em>Banner, About, Experience, Featured section with portfolio</em></div><div class="dt">Dispatch to Tier 1 companies (5–7 apps)<em>Personalize each using your Phase 1 research notes</em></div></div>
+    <div class="day-row"><div class="dl">Day 25</div><div class="dt">Send to Tier 2 companies (5–7 apps)<em>Track every submission in CV Tracker tab</em></div><div class="dt">Reach out to 5 decision-makers on LinkedIn<em>Short personal messages — no copy-paste spam</em></div></div>
+  </div>
+
+  <div class="phase-header p4"><div class="badge">PHASE 4</div><h2>🔄 Active Pipeline Management — Days 26–30</h2></div>
+  <div class="card">
+    <div class="day-row"><div class="dl">Day 26</div><div class="dt">Tier 3 companies + follow-ups<em>Follow up on Day 24 apps (3 business days later)</em></div><div class="dt">Interview prep: DevOps Manager questions<em>System design, team mgmt, incident response scenarios</em></div></div>
+    <div class="day-row"><div class="dl">Day 27</div><div class="dt">Interview prep: Claude Platform Architect Qs<em>MCP architecture, multi-agent design, enterprise deployment</em></div><div class="dt">Mock interview — use Claude as your interviewer<em>Get feedback on your answers in real time</em></div></div>
+    <div class="day-row"><div class="dl">Day 28</div><div class="dt">Pipeline review: update all job statuses<em>Who responded? Who went silent? Plan follow-ups</em></div><div class="dt">LinkedIn networking — engage with target company posts<em>Comment thoughtfully, not just "great post!"</em></div></div>
+    <div class="day-row"><div class="dl">Day 29</div><div class="dt">Remaining apps + aggressive follow-ups<em>Anyone who hasn't responded in 5+ days</em></div><div class="dt">Refine CV based on feedback received<em>Iterate based on what's getting traction</em></div></div>
+    <div class="day-row"><div class="dl">Day 30</div><div class="dt">Full retrospective<em>What worked? What didn't? Response rate, conversion rate</em></div><div class="dt">Plan Month 2<em>Adjust strategy, continue pipeline, double down on winners</em></div></div>
+  </div>
+</div>
+
+<!-- LEARNING PAGE -->
+<div id="page-learn" class="page">
+  <h1 style="font-size:18px;font-weight:800;margin-bottom:16px;">🎓 Anthropic Academy Progress</h1>
+  <div id="learn-content"></div>
+</div>
+
+<!-- CVS PAGE -->
+<div id="page-cvs" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h1 style="font-size:18px;font-weight:800;">📄 CV Submissions</h1>
+    <button class="btn btn-p" onclick="openM('cv')">+ Add Submission</button>
+  </div>
+  <div class="card" style="overflow-x:auto;">
+    <table><thead><tr><th>Company</th><th>Role</th><th>Date</th><th>CV Version</th><th>Status</th><th>Follow-up</th><th>Notes</th><th></th></tr></thead>
+    <tbody id="cv-body"></tbody></table>
+  </div>
+</div>
+
+<!-- JOBS PAGE -->
+<div id="page-jobs" class="page">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+    <h1 style="font-size:18px;font-weight:800;">🏢 Job Pipeline</h1>
+    <button class="btn btn-p" onclick="openM('job')">+ Add Company</button>
+  </div>
+  <div class="card" style="overflow-x:auto;">
+    <table><thead><tr><th>Company</th><th>Role</th><th>Tier</th><th>Stage</th><th>Next Action</th><th>Date</th><th>Notes</th><th></th></tr></thead>
+    <tbody id="job-body"></tbody></table>
+  </div>
+</div>
+
+<!-- DASHBOARD PAGE -->
+<div id="page-dash" class="page">
+  <h1 style="font-size:18px;font-weight:800;margin-bottom:16px;">📊 Dashboard</h1>
+  <div class="sgrid" id="sgrid"></div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div class="card"><h3>📈 Applications by Status</h3><div id="status-bd"></div></div>
+    <div class="card"><h3>🎓 Learning Progress</h3><div id="learn-bd"></div></div>
+  </div>
+</div>
+
+<!-- CV MODAL -->
+<div class="modal-overlay" id="m-cv">
+  <div class="modal">
+    <h3>➕ Add CV Submission</h3>
+    <label>Company</label><input type="text" id="cv-co" placeholder="e.g. Wix">
+    <label>Role</label><input type="text" id="cv-ro" placeholder="e.g. DevOps Manager">
+    <label>Date Sent</label><input type="text" id="cv-dt" placeholder="e.g. Jun 22">
+    <label>CV Version</label>
+    <select id="cv-ver"><option>DevOps Manager v1</option><option>Claude Platform Architect v1</option><option>Custom Tailored</option></select>
+    <label>Status</label>
+    <select id="cv-st"><option value="sent">Sent</option><option value="interview">Interview Scheduled</option><option value="research">Researching</option><option value="rejected">Rejected</option><option value="offer">Offer!</option></select>
+    <label>Follow-up Date</label><input type="text" id="cv-fu" placeholder="e.g. Jun 27">
+    <label>Notes</label><textarea id="cv-nt" rows="2"></textarea>
+    <div class="modal-actions">
+      <button class="btn-d" onclick="closeM('cv')">Cancel</button>
+      <button class="btn btn-p" style="font-size:12px;padding:6px 14px" onclick="saveCV()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- JOB MODAL -->
+<div class="modal-overlay" id="m-job">
+  <div class="modal">
+    <h3>➕ Add Job Opportunity</h3>
+    <label>Company</label><input type="text" id="job-co" placeholder="e.g. Cloudinary">
+    <label>Role</label><input type="text" id="job-ro" placeholder="e.g. Claude Platform Architect">
+    <label>Tier</label>
+    <select id="job-ti"><option>Tier 1 — Dream</option><option>Tier 2 — Strong Fit</option><option>Tier 3 — Reach</option></select>
+    <label>Stage</label>
+    <select id="job-st"><option>Researching</option><option>Applied</option><option>Phone Screen</option><option>Technical Interview</option><option>Final Round</option><option>Offer</option><option>Rejected</option></select>
+    <label>Next Action</label><input type="text" id="job-ac" placeholder="e.g. Follow up with recruiter">
+    <label>Date</label><input type="text" id="job-dt" placeholder="e.g. Jun 25">
+    <label>Notes</label><textarea id="job-nt" rows="2"></textarea>
+    <div class="modal-actions">
+      <button class="btn-d" onclick="closeM('job')">Cancel</button>
+      <button class="btn btn-p" style="font-size:12px;padding:6px 14px" onclick="saveJob()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var cvs = JSON.parse(localStorage.getItem('jsp_cvs')||'[]');
+var jobs = JSON.parse(localStorage.getItem('jsp_jobs')||'[]');
+var lrn = JSON.parse(localStorage.getItem('jsp_lrn')||'{}');
+
+var courses = [
+  {id:'c1',name:'Claude Code in Action',tag:'cc',day:7,dur:'~3h'},
+  {id:'c2',name:'Introduction to Agent Skills',tag:'ag',day:8,dur:'~2h'},
+  {id:'c3',name:'Introduction to Subagents',tag:'ag',day:9,dur:'~2h'},
+  {id:'c4',name:'Introduction to MCP',tag:'mcp',day:10,dur:'~3h'},
+  {id:'c5',name:'MCP: Advanced Topics',tag:'mcp',day:11,dur:'~2h'},
+  {id:'c6',name:'Building with Claude API (Part 1)',tag:'api',day:12,dur:'~4h'},
+  {id:'c7',name:'Building with Claude API (Part 2)',tag:'api',day:13,dur:'~4h'},
+  {id:'c8',name:'Claude with Amazon Bedrock',tag:'mcp',day:15,dur:'~2h'},
+  {id:'c9',name:'Claude with Google Cloud Vertex AI',tag:'mcp',day:16,dur:'~2h'},
+  {id:'c10',name:'AI Fluency: Framework & Foundations',tag:'ag',day:20,dur:'~2h'},
+];
+courses.forEach(function(c){if(lrn[c.id]===undefined)lrn[c.id]=false;});
+
+var sLabel={sent:'Sent',interview:'Interview',research:'Researching',rejected:'Rejected',offer:'Offer!'};
+var stages=['Researching','Applied','Phone Screen','Technical Interview','Final Round','Offer','Rejected'];
+
+function sp(name, btn) {
+  document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active');});
+  document.querySelectorAll('.nav button').forEach(function(b){b.classList.remove('active');});
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if(name==='dash') renderDash();
+  if(name==='learn') renderLearn();
+}
+
+function openM(t){document.getElementById('m-'+t).classList.add('open');}
+function closeM(t){document.getElementById('m-'+t).classList.remove('open');}
+
+function saveCV(){
+  var e={id:Date.now(),co:v('cv-co'),ro:v('cv-ro'),dt:v('cv-dt'),ver:v('cv-ver'),st:v('cv-st'),fu:v('cv-fu'),nt:v('cv-nt')};
+  cvs.push(e); ls('jsp_cvs',cvs); closeM('cv'); renderCV();
+  ['cv-co','cv-ro','cv-dt','cv-fu','cv-nt'].forEach(function(i){document.getElementById(i).value='';});
+}
+function saveJob(){
+  var e={id:Date.now(),co:v('job-co'),ro:v('job-ro'),ti:v('job-ti'),st:v('job-st'),ac:v('job-ac'),dt:v('job-dt'),nt:v('job-nt')};
+  jobs.push(e); ls('jsp_jobs',jobs); closeM('job'); renderJob();
+  ['job-co','job-ro','job-ac','job-dt','job-nt'].forEach(function(i){document.getElementById(i).value='';});
+}
+function delCV(id){cvs=cvs.filter(function(c){return c.id!==id;});ls('jsp_cvs',cvs);renderCV();}
+function delJob(id){jobs=jobs.filter(function(j){return j.id!==id;});ls('jsp_jobs',jobs);renderJob();}
+function updCVst(id,val){cvs=cvs.map(function(c){return c.id===id?Object.assign({},c,{st:val}):c;});ls('jsp_cvs',cvs);}
+function updJobst(id,val){jobs=jobs.map(function(j){return j.id===id?Object.assign({},j,{st:val}):j;});ls('jsp_jobs',jobs);}
+function togCourse(id,checked){lrn[id]=checked;ls('jsp_lrn',lrn);renderLearn();}
+function v(id){var el=document.getElementById(id);return el?el.value:'';}
+function ls(k,d){localStorage.setItem(k,JSON.stringify(d));}
+
+function renderCV(){
+  var tb=document.getElementById('cv-body');
+  if(!cvs.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#475569;padding:24px">No submissions yet. Add your first!</td></tr>';return;}
+  tb.innerHTML=cvs.map(function(c){
+    var opts=['sent','interview','research','rejected','offer'].map(function(s){return '<option value="'+s+'"'+(c.st===s?' selected':'')+'>'+sLabel[s]+'</option>';}).join('');
+    return '<tr><td style="font-weight:700">'+c.co+'</td><td>'+c.ro+'</td><td>'+c.dt+'</td><td style="color:#94a3b8;font-size:11px">'+c.ver+'</td>'
+      +'<td><select onchange="updCVst('+c.id+',this.value)" style="background:#0f1117;border:1px solid #2d3148;color:#e2e8f0;border-radius:6px;padding:3px 6px;font-size:11px">'+opts+'</select></td>'
+      +'<td style="color:'+(c.fu?'#fbbf24':'#475569')+'">'+( c.fu||'—')+'</td>'
+      +'<td style="color:#64748b;font-size:11px;max-width:120px">'+(c.nt||'—')+'</td>'
+      +'<td><button class="btn-d" onclick="delCV('+c.id+')">✕</button></td></tr>';
+  }).join('');
+}
+
+function renderJob(){
+  var tb=document.getElementById('job-body');
+  if(!jobs.length){tb.innerHTML='<tr><td colspan="8" style="text-align:center;color:#475569;padding:24px">No companies yet. Add your first!</td></tr>';return;}
+  tb.innerHTML=jobs.map(function(j){
+    var opts=stages.map(function(s){return '<option'+(j.st===s?' selected':'')+'>'+s+'</option>';}).join('');
+    return '<tr><td style="font-weight:700">'+j.co+'</td><td>'+j.ro+'</td><td style="font-size:11px;color:#94a3b8">'+j.ti+'</td>'
+      +'<td><select onchange="updJobst('+j.id+',this.value)" style="background:#0f1117;border:1px solid #2d3148;color:#e2e8f0;border-radius:6px;padding:3px 6px;font-size:11px">'+opts+'</select></td>'
+      +'<td style="font-size:11px">'+(j.ac||'—')+'</td>'
+      +'<td style="color:'+(j.dt?'#fbbf24':'#475569')+'">'+( j.dt||'—')+'</td>'
+      +'<td style="color:#64748b;font-size:11px;max-width:120px">'+(j.nt||'—')+'</td>'
+      +'<td><button class="btn-d" onclick="delJob('+j.id+')">✕</button></td></tr>';
+  }).join('');
+}
+
+var tagCls={api:'t-api',mcp:'t-mcp',ag:'t-ag',cc:'t-cc'};
+function renderLearn(){
+  var done=courses.filter(function(c){return lrn[c.id];}).length;
+  var pct=(done/courses.length*100).toFixed(0);
+  var html='<div class="card" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><span style="font-weight:700;font-size:13px">Overall Progress</span><span style="font-weight:700;color:#a5b4fc">'+done+'/'+courses.length+' courses</span></div><div class="pbar"><div class="pfill" style="width:'+pct+'%"></div></div></div>';
+  html+=courses.map(function(c){
+    var chk=lrn[c.id];
+    return '<div class="card" style="margin-bottom:10px"><div style="display:flex;gap:12px;align-items:flex-start">'
+      +'<input type="checkbox" style="accent-color:#6366f1;margin-top:3px;width:16px;height:16px;cursor:pointer;flex-shrink:0"'+(chk?' checked':'')+'onchange="togCourse(\''+c.id+'\',this.checked)">'
+      +'<div style="flex:1"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px">'
+      +'<span style="font-size:13px;font-weight:700;'+(chk?'text-decoration:line-through;color:#475569':'')+'">'+c.name+'</span>'
+      +'<span class="tag '+tagCls[c.tag]+'">'+c.tag.toUpperCase()+'</span>'
+      +'<span style="color:#475569;font-size:11px">'+c.dur+'</span></div>'
+      +'<div style="color:#475569;font-size:10px">📅 Scheduled: Day '+c.day+'</div></div>'
+      +(chk?'<span style="color:#34d399;font-size:18px">✓</span>':'')
+      +'</div></div>';
+  }).join('');
+  document.getElementById('learn-content').innerHTML=html;
+}
+
+function renderDash(){
+  var ta=cvs.length, iv=cvs.filter(function(c){return c.st==='interview';}).length;
+  var of=cvs.filter(function(c){return c.st==='offer';}).length;
+  var cd=courses.filter(function(c){return lrn[c.id];}).length;
+  document.getElementById('sgrid').innerHTML=
+    '<div class="sc"><div class="n">'+ta+'</div><div class="l">CVs Sent</div></div>'
+    +'<div class="sc"><div class="n" style="color:#fbbf24">'+iv+'</div><div class="l">Interviews</div></div>'
+    +'<div class="sc"><div class="n" style="color:#34d399">'+of+'</div><div class="l">Offers</div></div>'
+    +'<div class="sc"><div class="n" style="color:#c084fc">'+cd+'/'+courses.length+'</div><div class="l">Courses Done</div></div>';
+  var sc={sent:0,interview:0,research:0,rejected:0,offer:0};
+  cvs.forEach(function(c){sc[c.st]=(sc[c.st]||0)+1;});
+  document.getElementById('status-bd').innerHTML=Object.keys(sc).map(function(s){
+    return '<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #2d3148"><span style="font-size:11px;color:#94a3b8">'+sLabel[s]+'</span><span style="font-weight:700">'+sc[s]+'</span></div>';
+  }).join('');
+  var pct=(cd/courses.length*100).toFixed(0);
+  document.getElementById('learn-bd').innerHTML='<div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-size:12px">Courses completed</span><span style="font-weight:700;color:#a5b4fc">'+cd+'/'+courses.length+'</span></div><div class="pbar" style="margin-bottom:12px"><div class="pfill" style="width:'+pct+'%"></div></div>'
+    +courses.map(function(c){return '<div style="display:flex;gap:8px;align-items:center;padding:3px 0;font-size:11px"><span style="color:'+(lrn[c.id]?'#34d399':'#475569')+'">'+(lrn[c.id]?'✓':'○')+'</span><span style="'+(lrn[c.id]?'color:#475569;text-decoration:line-through':'color:#cbd5e1')+'">'+c.name+'</span></div>';}).join('');
+}
+
+renderCV(); renderJob(); renderLearn();
+</script>
+</body>
+</html>
