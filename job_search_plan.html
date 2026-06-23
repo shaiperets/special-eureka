@@ -10,6 +10,8 @@ body { font-family: 'Segoe UI', sans-serif; background: #0f1117; color: #e2e8f0;
 .nav button { padding: 8px 14px; border: none; border-radius: 8px; cursor: pointer; font-size: 12px; font-weight: 600; background: transparent; color: #94a3b8; white-space: nowrap; transition: all .2s; }
 .nav button.active { background: #6366f1; color: #fff; }
 .nav button:hover:not(.active) { background: #2d3148; color: #e2e8f0; }
+.nav button.nav-util { background: #1e2235; color: #94a3b8; border: 1px solid #2d3148; }
+.nav button.nav-util:hover { background: #2d3148; color: #e2e8f0; }
 .page { display: none; padding: 20px; }
 .page.active { display: block; }
 .card { background: #1a1d2e; border: 1px solid #2d3148; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
@@ -61,6 +63,8 @@ select, input[type=text], textarea { background: #0f1117; border: 1px solid #2d3
   <button onclick="sp('cvs',this)">📄 CV Tracker</button>
   <button onclick="sp('jobs',this)">🏢 Job Pipeline</button>
   <button onclick="sp('dash',this)">📊 Dashboard</button>
+  <button class="nav-util" style="margin-left:auto" onclick="exportData()">⬆️ Export</button>
+  <button class="nav-util" onclick="document.getElementById('imp-file').click()">⬇️ Import</button>
 </div>
 
 <!-- PLAN PAGE -->
@@ -201,6 +205,8 @@ select, input[type=text], textarea { background: #0f1117; border: 1px solid #2d3
   </div>
 </div>
 
+<input type="file" id="imp-file" accept="application/json,.json" style="display:none" onchange="importData(this.files[0]); this.value='';">
+
 <script>
 var cvs = JSON.parse(localStorage.getItem('jsp_cvs')||'[]');
 var jobs = JSON.parse(localStorage.getItem('jsp_jobs')||'[]');
@@ -252,6 +258,41 @@ function updJobst(id,val){jobs=jobs.map(function(j){return j.id===id?Object.assi
 function togCourse(id,checked){lrn[id]=checked;ls('jsp_lrn',lrn);renderLearn();}
 function v(id){var el=document.getElementById(id);return el?el.value:'';}
 function ls(k,d){localStorage.setItem(k,JSON.stringify(d));}
+
+function exportData(){
+  var bundle={version:1,exported:new Date().toISOString(),cvs:cvs,jobs:jobs,lrn:lrn};
+  var blob=new Blob([JSON.stringify(bundle,null,2)],{type:'application/json'});
+  var url=URL.createObjectURL(blob);
+  var a=document.createElement('a');
+  a.href=url;
+  a.download='job_search_backup_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+function importData(file){
+  if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(ev){
+    var data;
+    try{ data=JSON.parse(ev.target.result); }
+    catch(e){ alert('Invalid file — please choose a valid backup JSON.'); return; }
+    if(!data||typeof data!=='object'||(data.cvs===undefined&&data.jobs===undefined&&data.lrn===undefined)){
+      alert('This file does not look like a job search backup.'); return;
+    }
+    if(!confirm('This will replace your current data with the imported file. Continue?')) return;
+    if(Array.isArray(data.cvs)){ cvs=data.cvs; ls('jsp_cvs',cvs); }
+    if(Array.isArray(data.jobs)){ jobs=data.jobs; ls('jsp_jobs',jobs); }
+    if(data.lrn&&typeof data.lrn==='object'){
+      lrn=data.lrn;
+      courses.forEach(function(c){if(lrn[c.id]===undefined)lrn[c.id]=false;});
+      ls('jsp_lrn',lrn);
+    }
+    renderCV(); renderJob(); renderLearn();
+    alert('Data imported successfully.');
+  };
+  reader.readAsText(file);
+}
 
 function renderCV(){
   var tb=document.getElementById('cv-body');
